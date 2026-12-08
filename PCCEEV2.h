@@ -145,6 +145,22 @@ private:
 	// Number of times that robot became stalled
 	int stalls;
 
+	// Time in microseconds to reach the goal
+	Stg::usec_t reachingTargetTime;
+
+	// Statistics for minimum distance, maximum velocity, and iterative mean/variance
+	double minDistance;
+	double maxVelocity;
+	double mean_distance, var_distance;
+	double mean_velocity, var_velocity;
+	unsigned long n_distances, n_velocities;
+
+	// Calculates mean and variance iteratively
+	void iterativeMeanVariance(double x, unsigned long n, double *mean, double *var);
+
+	// Updates maximum, mean and variance of velocity
+	void updateVelocityStatistics();
+
 	// Alter the values of fx and fy, adding repulsion force.
 	void obstaclesRepulsionForces(double &fx, double &fy);
 	void calculeAttractiveForce(double &fx, double &fy, double &norm);

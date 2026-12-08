@@ -32,11 +32,11 @@ forcevisualizer.o: forcevisualizer.cpp forcevisualizer.h ./commonConfig.h \
 ./commonDefs.h 
 	$(CXX) $(CXXFLAGS) $(LINKFLAGS) -c forcevisualizer.cpp
 
-connectionlocal.o: ./connectionlocal.h ./connectionlocal.cpp
-	$(CXX) -c -fPIC ./connectionlocal.cpp
+connectionlocal.o: ./connectionlocal.h ./connectionlocal.cpp ./FinalLog.h
+	$(CXX) $(CXXFLAGS) -c ./connectionlocal.cpp
 
 FinalLog.o: ./FinalLog.h ./FinalLog.cpp 
-	$(CXX) -c -fPIC ./FinalLog.cpp
+	$(CXX) $(CXXFLAGS) -c ./FinalLog.cpp
 
 clean:
 	@rm -f *.o *.so  server createScenario  *.world

@@ -49,6 +49,15 @@ void PCCEEV2::init(int id, int numRobots, int numExp, double distant_radius_to_f
     finished = false;
     stalls = 0;
     alreadyStalled = false;
+    reachingTargetTime = 0;
+    minDistance = INFLUENCE;
+    maxVelocity = 0;
+    mean_distance = INFLUENCE;
+    var_distance = 0;
+    mean_velocity = 0;
+    var_velocity = 0;
+    n_distances = 0;
+    n_velocities = 0;
 }
 
 // Finish robot, freeing some variables and closing files
@@ -78,6 +87,8 @@ void PCCEEV2::obstaclesRepulsionForces(double &fx, double &fy)
     const std::vector<meters_t> &scan = sensor.ranges;
     uint32_t sample_count = scan.size();
     double min_distance = 180;
+    double influence = INFLUENCE;
+    double min_scan = influence;
 
     for (uint32_t i = 0; i < sample_count; i++)
     {
@@ -86,9 +97,16 @@ void PCCEEV2::obstaclesRepulsionForces(double &fx, double &fy)
         {
             min_distance = distance;
         }
-        double influence = INFLUENCE;
+        if (distance < min_scan)
+        {
+            min_scan = distance;
+        }
         if (distance <= influence)
         {
+            if (distance < minDistance)
+            {
+                minDistance = distance;
+            }
             dx = distance * cos(m_th + getBearing(i));
             dy = distance * sin(m_th + getBearing(i));
             if (dx < limit && dx >= 0)
@@ -121,6 +139,11 @@ void PCCEEV2::obstaclesRepulsionForces(double &fx, double &fy)
             fx_ += _fx;
             fy_ += _fy;
         }
+    }
+    if (!finished)
+    {
+        n_distances++;
+        iterativeMeanVariance(min_scan, n_distances, &mean_distance, &var_distance);
     }
         // std::cout << "SimTimeNow" << this->theWorld->SimTimeNow() << std::endl;
 #ifdef mudancas2
@@ -257,7 +280,7 @@ void PCCEEV2::walk()
     m_y = pose.y;
     m_th = pose.a;
 
-    if (pho() < waypointDist)
+    if (pho() < waypointDist && !finished)
     {
         finished = true;
         currentWaypoint = 1 + (rand() % NUMBER_OF_WAYPOINTS);
@@ -267,11 +290,16 @@ void PCCEEV2::walk()
 
         numIterationsReachGoal = numIterations;
         numIterations = 0;
+        reachingTargetTime = theWorld->SimTimeNow();
     }
     if (finished && (distance(m_x, m_y, waypoints[0][0], waypoints[0][1]) >= distant_radius_to_finish))
     {
         // connection.finish(m_id, numIterationsReachGoal, numIterations, stalls, theWorld->SimTimeNow());
-        FinalLog::refresh(numIterationsReachGoal, numIterations, 0, stalls, theWorld->SimTimeNow());
+        FinalLog::refresh(numIterationsReachGoal, numIterations, 0, stalls,
+                          theWorld->SimTimeNow(), reachingTargetTime,
+                          maxVelocity, minDistance,
+                          mean_distance, var_distance, n_distances,
+                          mean_velocity, var_velocity, n_velocities);
         FinalLog::finish();
         pos->SetColor(END_COLOR);
         finish();
@@ -282,7 +310,8 @@ void PCCEEV2::walk()
     if (numIterations > DEAD_ITERATIONS)
     {
         // connection.finish(m_id, numIterations, 0, stalls, theWorld->SimTimeNow());
-        FinalLog::refresh(numIterationsReachGoal, numIterations, 0, stalls, theWorld->SimTimeNow());
+        FinalLog::refresh_not_at_target(numIterationsReachGoal, numIterations, stalls,
+                                        theWorld->SimTimeNow(), maxVelocity, minDistance);
         FinalLog::finish();
         pos->SetColor(END_COLOR);
         finish();
@@ -342,9 +371,44 @@ void PCCEEV2::walk()
         this->pos->SetTurnSpeed(rotSpeed);
     }
 
+    updateVelocityStatistics();
+
 #ifdef GENERAL_LOG
     log << m_x << " " << m_y << " " << destineX << " " << destineY << " " << endl;
 #endif
+}
+
+// Calculates mean and variance iteratively.
+// From https://math.stackexchange.com/questions/374881/recursive-formula-for-variance
+void PCCEEV2::iterativeMeanVariance(double x, unsigned long n, double *mean, double *var)
+{
+    double mean_old = *mean, var_old = *var;
+    *mean = mean_old + (x - mean_old) / n;
+    *var = var_old + mean_old * mean_old - (*mean) * (*mean) + (x * x - var_old - mean_old * mean_old) / n;
+}
+
+// Updates maximum, mean and variance of velocity only if the robot has not finished reaching the target.
+void PCCEEV2::updateVelocityStatistics()
+{
+    if (!finished)
+    {
+        Velocity veloc = pos->GetVelocity();
+        if (holo)
+        {
+            double linvec = hypot(veloc.x, veloc.y);
+            if (linvec > maxVelocity)
+                maxVelocity = linvec;
+            n_velocities++;
+            iterativeMeanVariance(linvec, n_velocities, &mean_velocity, &var_velocity);
+        }
+        else
+        {
+            if (fabs(veloc.x) > maxVelocity)
+                maxVelocity = fabs(veloc.x);
+            n_velocities++;
+            iterativeMeanVariance(veloc.x, n_velocities, &mean_velocity, &var_velocity);
+        }
+    }
 }
 
 // returns the distance between a robot and your goal
