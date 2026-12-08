@@ -1,0 +1,16 @@
+/home/andersoney/algoritmotcc
+
+Criando cenário
+argumentos: 6
+1.8:1.2
+saida_pccee
+Holonomico: 0
+Algoritmo: PCCEE
+Startando definicoes basicas.
+Raio: 12.2474
+Number exp: 12
+Number Robot: 100
+automatic_100_12.world
+Startando stage
+Stage 4.3.0 [GUI disabled]
+ [Loading saida_pccee/worlds/automatic_100_12.world][Include map.inc][Include sick.inc][Include pioneer.inc]./testar.sh: line 45: 1748199 Segmentation fault      (core dumped) stage $GUI "${var}/worlds/automatic_${num_robot}_${exp}.world"

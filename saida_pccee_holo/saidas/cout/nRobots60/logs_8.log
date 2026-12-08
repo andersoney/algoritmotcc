@@ -1,0 +1,17 @@
+/home/andersoney/algoritmotcc
+
+Criando cenário
+argumentos: 7
+1.8:1.2
+saida_pccee_holo
+Holonomico: 1
+Algoritmo: PCCEE
+Startando definicoes basicas.
+Raio: 9.48683
+Number exp: 8
+Number Robot: 60
+automatic_60_8.world
+Startando stage
+Stage 4.3.0 [GUI disabled]
+ [Loading saida_pccee_holo/worlds/automatic_60_8.world][Include map.inc][Include sick.inc][Include pioneer.inc]
+saida_pccee_holo/nRobots60/logs_8

@@ -1,0 +1,17 @@
+/home/andersoney/algoritmotcc
+
+Criando cenário
+argumentos: 7
+1.8:1.2
+saida_v2_holo
+Holonomico: 1
+Algoritmo: PCCEEV2
+Startando definicoes basicas.
+Raio: 9.48683
+Number exp: 14
+Number Robot: 60
+automatic_60_14.world
+Startando stage
+Stage 4.3.0 [GUI disabled]
+ [Loading saida_v2_holo/worlds/automatic_60_14.world][Include map.inc][Include sick.inc][Include pioneer.inc]
+saida_v2_holo/nRobots60/logs_14
