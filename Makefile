@@ -17,15 +17,20 @@ ConfigFile.o: ConfigFile.cpp ConfigFile.h
 createScenario: createScenario.cpp ConfigFile.h ConfigFile.o
 	$(CXX) ConfigFile.o createScenario.cpp -o createScenario
 
-coordination.so: connectionlocal.o PCCEEV2.o FinalLog.o forcevisualizer.o init.o
-	$(CXX) $(CXXFLAGS) $(LINKFLAGS) FinalLog.o connectionlocal.o PCCEEV2.o forcevisualizer.o init.o -o coordination.so -shared
+coordination.so: connectionlocal.o PCCEEV2.o PCCEE.o FinalLog.o forcevisualizer.o init.o
+	$(CXX) $(CXXFLAGS) $(LINKFLAGS) FinalLog.o connectionlocal.o PCCEEV2.o PCCEE.o forcevisualizer.o init.o -o coordination.so -shared
 
-PCCEEV2.o: PCCEEV2.cpp PCCEEV2.h ./commonConfig.h ./commonDefs.h \
+PCCEEV2.o: PCCEEV2.cpp PCCEEV2.h PCCEE.h RobotInterface.h ./commonConfig.h ./commonDefs.h \
 ./FinalLog.h ./FinalLog.cpp \
 ./connectionlocal.h ./connectionlocal.cpp
 	$(CXX) $(CXXFLAGS) $(LINKFLAGS) -c PCCEEV2.cpp
 
-init.o: init.cpp PCCEEV2.cpp
+PCCEE.o: PCCEE.cpp PCCEE.h RobotInterface.h ./commonConfig.h ./commonDefs.h \
+./FinalLog.h ./FinalLog.cpp \
+./connectionlocal.h ./connectionlocal.cpp
+	$(CXX) $(CXXFLAGS) $(LINKFLAGS) -c PCCEE.cpp
+
+init.o: init.cpp RobotInterface.h PCCEEV2.h PCCEE.h
 	$(CXX) $(CXXFLAGS) $(LINKFLAGS) -c init.cpp
 
 forcevisualizer.o: forcevisualizer.cpp forcevisualizer.h ./commonConfig.h \

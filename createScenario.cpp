@@ -114,7 +114,7 @@ int main(int argc, char **argv)
    {
       cerr << "Invalid parameters" << endl;
       cerr << "Use: " << endl;
-      cerr << "createScenario <file> <numRobots> <num_exp> [video/patch] [holo]" << endl;
+      cerr << "createScenario <file> <numRobots> <num_exp> [video/patch] [holo] [PCCEE|PCCEEV2]" << endl;
       exit(1);
    }
    ConfigFile cf("config.ini");
@@ -135,27 +135,38 @@ int main(int argc, char **argv)
    int numExp = atoi(argv[3]);
    string patch = "saidas";
    int holo = 0;
-   if (argc == 5)
+   string algorithm = "PCCEEV2";
+   bool isVideo = false;
+   for (int argi = 4; argi < argc; argi++)
    {
-      if (strcmp(argv[4], "1") == 0 || strcmp(argv[4], "holo") == 0 || strcmp(argv[4], "true") == 0)
+      if (strcmp(argv[argi], "video") == 0)
+      {
+         isVideo = true;
+      }
+      else if (strcmp(argv[argi], "1") == 0 || strcmp(argv[argi], "holo") == 0 || strcmp(argv[argi], "true") == 0)
       {
          holo = 1;
+      }
+      else if (strcmp(argv[argi], "0") == 0 || strcmp(argv[argi], "diff") == 0 || strcmp(argv[argi], "false") == 0)
+      {
+         holo = 0;
+      }
+      else if (strcasecmp(argv[argi], "PCCEE") == 0)
+      {
+         algorithm = "PCCEE";
+      }
+      else if (strcasecmp(argv[argi], "PCCEEV2") == 0)
+      {
+         algorithm = "PCCEEV2";
       }
       else
       {
-         patch = argv[4];
-      }
-   }
-   else if (argc >= 6)
-   {
-      patch = argv[4];
-      if (atoi(argv[5]) != 0 || strcmp(argv[5], "holo") == 0 || strcmp(argv[5], "true") == 0)
-      {
-         holo = 1;
+         patch = argv[argi];
       }
    }
    cout << patch << endl;
    cout << "Holonomico: " << holo << endl;
+   cout << "Algoritmo: " << algorithm << endl;
 
    cout << "Startando definicoes basicas." << endl;
 
@@ -192,12 +203,9 @@ int main(int argc, char **argv)
           << "  center [ " << waypoints[0][0] << " " << waypoints[0][1] << " ] " << endl
           << "  show_data 1" << endl;
 
-   if (argc >= 5)
+   if (isVideo)
    {
-      if (strcmp(argv[4], "video") == 0)
-      {
-         output << "  screenshots 1" << endl;
-      }
+      output << "  screenshots 1" << endl;
    }
 
    output << ")" << endl
@@ -227,7 +235,7 @@ int main(int argc, char **argv)
              << "  color \"red\"" << endl
              << "  pose [" << tmp.x << " " << tmp.y << " 0 " << (180 / 3.1416) * tmp.theta << "]" << endl
              << "  ctrl \"coordination.so " << i << " " << numRobots << " " << numExp << " " << raio << " " << patch << " "
-             << SECURITY_DIST_ENTRANDO << " " << SECURITY_DIST_SAINDO << " " << holo << "\"" << endl
+             << SECURITY_DIST_ENTRANDO << " " << SECURITY_DIST_SAINDO << " " << holo << " " << algorithm << " " << (D + 8.0) << "\"" << endl
              << ")" << endl
              << endl;
 
