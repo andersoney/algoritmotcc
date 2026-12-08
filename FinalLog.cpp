@@ -165,7 +165,7 @@ int FinalLog::countLines(const std::string &filename)
     std::ifstream file(filename);
     if (!file.is_open())
     {
-        std::cerr << "Erro ao abrir o arquivo\n";
+        LOG_ERROR("Erro ao abrir o arquivo: " << filename);
         return -1;
     }
 
@@ -186,7 +186,7 @@ void FinalLog::saveLog()
     double stdVel = sqrt(varVelocity > 0 ? varVelocity : 0);
 
 #ifdef USAR_PASTAS
-    cout << path << endl;
+    LOG_INFO("Salvando FinalLog em: " << path);
     logFile.open((path.c_str()));
     logFile << numTotalIterationsReachGoal + numTotalIterationsExitGoal << endl;
     logFile << numMaxIterationsReachGoal + numMaxIterationsExitGoal << endl;
@@ -208,7 +208,7 @@ void FinalLog::saveLog()
     logFile << stdVel << endl;
     logFile << nVelocity << endl;
 #else
-    cout << path << endl;
+    LOG_INFO("Salvando FinalLog em: " << path);
     if (countLines(path) == 0)
     {
         logFile << "numTotalIterations" << ",";
@@ -231,7 +231,7 @@ void FinalLog::saveLog()
         logFile << "stdVelocity" << ",";
         logFile << "nVelocity";
     }
-    cout << countLines(path) << endl;
+    LOG_DEBUG("Linhas no arquivo: " << countLines(path));
     logFile << endl;
     logFile << numTotalIterationsReachGoal + numTotalIterationsExitGoal << ",";
     logFile << numMaxIterationsReachGoal + numMaxIterationsExitGoal << ",";

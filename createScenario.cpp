@@ -19,10 +19,9 @@
 #include <errno.h>
 #include <stdio.h>
 #include "ConfigFile.h"
+#include "commonDefs.h"
 
 using namespace std;
-
-#define PI M_PI
 
 typedef struct coord
 {
@@ -52,7 +51,7 @@ void rand(coord &newCoord, vector<coord> &history, double minRadius, double maxR
       r = ((double)rand() / ((double)(RAND_MAX) + (double)(1)));
       pho = minRadius + r * (maxRadius - minRadius);
       r = ((double)rand() / ((double)(RAND_MAX) + (double)(1)));
-      theta = 0 + r * 2 * PI;
+      theta = 0 + r * 2 * M_PI;
 
       newCoord.x = pho * cos(theta);
       newCoord.y = pho * sin(theta);
@@ -72,15 +71,15 @@ void outPutDefine(std::ofstream &out, int numRobots, int numExp)
    int status = mkdir(s.c_str(), 0755);
    if (status == 0)
    {
-      printf("Pasta criada: %s\n", "saidas");
+      LOG_DEBUG("Pasta criada: " << s);
    }
    else if (errno == EEXIST)
    {
-      printf("Pasta já existe: %s\n", "saidas");
+      LOG_DEBUG("Pasta já existe: " << s);
    }
    else
    {
-      perror("Erro ao criar pasta");
+      LOG_ERROR("Erro ao criar pasta: " << strerror(errno));
    }
    out.open("saidas/saida_" + std::to_string(numRobots) + "_" + std::to_string(numExp) + ".log");
    if (!out.is_open())
@@ -90,9 +89,9 @@ void outPutDefine(std::ofstream &out, int numRobots, int numExp)
    else
    {
    }
-   cout << "Finalizando outputDefine" << endl;
+   LOG_DEBUG("Finalizando outputDefine");
    cout.rdbuf(out.rdbuf());
-   cout << "Finalizando outputDefine" << endl;
+   LOG_DEBUG("Finalizando outputDefine");
 }
 
 double calcularRaio(int N, double d)
@@ -103,18 +102,17 @@ double calcularRaio(int N, double d)
 
 int main(int argc, char **argv)
 {
-   cout << "Criando cenário" << endl;
+   LOG_INFO("Criando cenário");
    std::ofstream out;
    double D, SECURITY_DIST_ENTRANDO, SECURITY_DIST_SAINDO;
    vector<coord> history;
    coord tmp;
 
-   cout << "argumentos: " << argc << endl;
+   LOG_DEBUG("argumentos: " << argc);
    if (argc < 3)
    {
-      cerr << "Invalid parameters" << endl;
-      cerr << "Use: " << endl;
-      cerr << "createScenario <file> <numRobots> <num_exp> [video/patch] [holo] [PCCEE|PCCEEV2]" << endl;
+      LOG_ERROR("Invalid parameters");
+      LOG_ERROR("Use: createScenario <file> <numRobots> <num_exp> [video/patch] [holo] [PCCEE|PCCEEV2]");
       exit(1);
    }
    ConfigFile cf("config.ini");
@@ -126,11 +124,10 @@ int main(int argc, char **argv)
    }
    catch (string str)
    {
-      cerr << endl
-           << "Configuration file is incorret: " << str << endl;
+      LOG_ERROR("Configuration file is incorrect: " << str);
       exit(1);
    }
-   cout << SECURITY_DIST_ENTRANDO << ":" << SECURITY_DIST_SAINDO << endl;
+   LOG_DEBUG("SECURITY_DIST (entrando:saindo) = " << SECURITY_DIST_ENTRANDO << ":" << SECURITY_DIST_SAINDO);
 
    int numExp = atoi(argv[3]);
    string patch = "saidas";
@@ -164,18 +161,13 @@ int main(int argc, char **argv)
          patch = argv[argi];
       }
    }
-   cout << patch << endl;
-   cout << "Holonomico: " << holo << endl;
-   cout << "Algoritmo: " << algorithm << endl;
+   LOG_INFO("Pasta: " << patch << " | Holonomico: " << holo << " | Algoritmo: " << algorithm);
 
-   cout << "Startando definicoes basicas." << endl;
+   LOG_DEBUG("Startando definicoes basicas.");
 
    int numRobots = atoi(argv[2]);
    double raio = calcularRaio(numRobots, 1.5);
-   cout << "Raio: " << raio << endl;
-   // outPutDefine(out, numRobots, numExp);
-   cout << "Number exp: " << numExp << endl;
-   cout << "Number Robot: " << numRobots << endl;
+   LOG_INFO("Raio: " << raio << " | Number exp: " << numExp << " | Number Robot: " << numRobots);
    int numRobot = 0;
 
    srand(time(NULL) + numExp * 1000 + numRobots);
@@ -224,7 +216,7 @@ int main(int argc, char **argv)
 
    for (int i = 0; i < numRobots; i++)
    {
-      // cout << "Criando robô: " << i << endl;
+      LOG_TRACE("Criando robô: " << i);
       rand(tmp, history, D, D + 8., 1);
 
       history.push_back(tmp);

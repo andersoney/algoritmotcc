@@ -14,7 +14,7 @@ all: coordination.so createScenario
 ConfigFile.o: ConfigFile.cpp ConfigFile.h
 	$(CXX) -c ConfigFile.cpp -o ConfigFile.o
 
-createScenario: createScenario.cpp ConfigFile.h ConfigFile.o
+createScenario: createScenario.cpp ConfigFile.h ConfigFile.o ./commonDefs.h ./Logger.h
 	$(CXX) ConfigFile.o createScenario.cpp -o createScenario
 
 coordination.so: connectionlocal.o PCCEEV2.o PCCEE.o FinalLog.o forcevisualizer.o init.o
@@ -40,7 +40,7 @@ forcevisualizer.o: forcevisualizer.cpp forcevisualizer.h ./commonConfig.h \
 connectionlocal.o: ./connectionlocal.h ./connectionlocal.cpp ./FinalLog.h
 	$(CXX) $(CXXFLAGS) -c ./connectionlocal.cpp
 
-FinalLog.o: ./FinalLog.h ./FinalLog.cpp 
+FinalLog.o: ./FinalLog.h ./FinalLog.cpp ./commonDefs.h ./Logger.h
 	$(CXX) $(CXXFLAGS) -c ./FinalLog.cpp
 
 clean:

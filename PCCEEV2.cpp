@@ -157,7 +157,7 @@ void PCCEEV2::calculateNormalForce(double &fx, double &fy, double &norm)
 
     nx /= len;
     ny /= len;
-    cout << "Normal unitária: " << nx << " - " << ny << endl;
+    LOG_DEBUG("Normal unitária: " << nx << " - " << ny);
 
     // 4. Aplica magnitude proporcional à distância
     nx *= norm;
@@ -170,7 +170,7 @@ void PCCEEV2::calculateNormalForce(double &fx, double &fy, double &norm)
 
     forca_local.x = nx * cos_r - ny * sin_r;
     forca_local.y = nx * sin_r + ny * cos_r;
-    cout << "Normal unitária: (" << forca_local.x << ", " << forca_local.y << ")" << m_x - 100 << "," << m_y - 100 << " - " << m_th << endl;
+    LOG_DEBUG("Normal unitária: (" << forca_local.x << ", " << forca_local.y << ") " << m_x - 100 << "," << m_y - 100 << " - " << m_th);
 #ifdef SHOW_NORMAL_OUTPUT_FORCE
     fv.setNormalOutputForce(forca_local.x, forca_local.y);
 #endif
