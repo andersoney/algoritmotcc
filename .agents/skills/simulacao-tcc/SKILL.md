@@ -39,14 +39,26 @@ make graficos-local
 ```
 
 ## 3. Estrutura dos Arquivos de Log (`logs_<exp>`)
-- Linha 0: `num_robots`
-- Linha 1: `numTotalIterations`
-- Linha 2: `numMaxIterationsTotal` (ReachGoal + ExitGoal)
-- Linha 3: `numMsgs`
-- Linha 4: `numTotalIterationsReachGoal`
-- Linha 5: `numTotalIterationsExitGoal`
-- Linha 6: `numMaxIterationsReachGoal`
-- Linha 7: `numMaxIterationsExitGoal`
-- Linha 8: `numTotalStalls` (Colisões / Travamentos)
-- Linha 9: `reachingTargetTime` (Tempo de simulação do Stage em $\mu\text{s}$)
+Formato atual (`FinalLog.cpp`, 19 linhas, compatível com `swarm-ad-hoc-follower`):
+- Linha 0: `numTotalIterations` (`ReachGoal + ExitGoal`)
+- Linha 1: `numMaxIterationsTotal` (`numMaxIterationsReachGoal + numMaxIterationsExitGoal`)
+- Linha 2: `numMsgs`
+- Linha 3: `numTotalIterationsReachGoal`
+- Linha 4: `numTotalIterationsExitGoal`
+- Linha 5: `numMaxIterationsReachGoal`
+- Linha 6: `numMaxIterationsExitGoal`
+- Linha 7: `numTotalStalls` (Colisões / Travamentos)
+- Linha 8: `minReachingTargetTime` ($\mu\text{s}$)
+- Linha 9: `maxReachingTargetTime` ($\mu\text{s}$)
+- Linha 10: `simTime` (Tempo total de simulação do Stage em $\mu\text{s}$)
+- Linha 11: `minDistance` (m)
+- Linha 12: `maxVelocity` (m/s)
+- Linha 13: `meanDistance` (m)
+- Linha 14: `stdDistance` (m)
+- Linha 15: `nDistance` (amostras)
+- Linha 16: `meanVelocity` (m/s)
+- Linha 17: `stdVelocity` (m/s)
+- Linha 18: `nVelocity` (amostras)
+
+Consulte [docs/GERAR_GRAFICOS.md](file:///home/andersoney/workspace/algoritmotcc/docs/GERAR_GRAFICOS.md) para a especificação completa de geração de gráficos comparativos.
 

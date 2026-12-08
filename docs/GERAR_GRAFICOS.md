@@ -1,116 +1,104 @@
-# Documentação: Geração de Gráficos Comparativos
+# Especificação para Geração de Script Python de Comparação de Simulações
 
-Este documento detalha o funcionamento e a utilização do script [`gerar_graficos_comparativos.py`](file:///home/andersoney/workspace/algoritmotcc/gerar_graficos_comparativos.py), desenvolvido para processar e comparar simulações entre múltiplos algoritmos nas configurações **Holonômico** (`drive "omni"`) e **Não-Holonômico / Diferencial** (`drive "diff"`).
-
----
-
-## 1. Visão Geral da Arquitetura do Script
-
-O script opera em 4 etapas bem definidas:
-
-```mermaid
-flowchart TD
-    A["Descoberta dos Diretórios de Logs<br/>(Varredura Recursiva ou Lista Explícita)"] --> B["Classificação e Extração<br/>(Holo vs Não-Holo, Mapeamento das Métricas)"]
-    B --> C["Cálculo Estatístico<br/>(Média e Desvio Padrão por nº de robôs)"]
-    C --> D["Geração dos Gráficos"]
-    D --> E1["1. Comparação Direta Par-a-Par<br/>(Holo vs Não-Holo por Algoritmo)"]
-    D --> E2["2. Comparativo Holonômicos<br/>(Todos os Holo juntos)"]
-    D --> E3["3. Comparativo Não-Holonômicos<br/>(Todos os Não-Holo juntos)"]
-    D --> E4["4. Painel Consolidado Global<br/>(Todas as configurações)"]
-```
+Use este documento como referência completa para gerar um script Python de análise estatística e comparação gráfica entre simulações de algoritmos de robótica de enxame (`PCCEE`, `PCCEEV2`, `swarm-ad-hoc-follower`, etc.) nos modos **Holonômico** (`drive "omni"`) e **Não-Holonômico / Diferencial**.
 
 ---
 
-## 2. Estrutura dos Logs e Métricas Extraídas
+## 1. Estrutura de Diretórios dos Logs
 
-Para cada pasta informada, o script busca subpastas no formato `nRobots<N>` (ex: `nRobots20`, `nRobots40`, ...) e lê os arquivos de resultados individuais `logs_<exp>`.
-
-Conforme gerado pelo `FinalLog::saveLog()` do simulador:
-* **Linha 2**: `numMaxIterationsTotal` = Máximo de iterações para alcance e saída do alvo.
-* **Linha 8**: `numTotalStalls` = Total de travamentos / colisões registradas.
-* **Linha 9**: `reachingTargetTime` = Tempo de simulação no Stage em microssegundos ($\mu\text{s}$), convertido automaticamente para **segundos** ($t / 10^6$).
-
----
-
-## 3. Tipos de Gráficos Gerados
-
-Para cada grupo de comparação, o script gera automaticamente:
-1. **Total de Stalls**: Avalia a segurança e taxa de colisões conforme a densidade de robôs aumenta.
-2. **Tempo de Simulação (s)**: Avalia a eficiência temporal do algoritmo para esvaziamento/conclusão da tarefa.
-3. **Máximo de Iterações**: Mede a quantidade de passos de controle necessários.
-4. **Painel Consolidado (`painel_combinado.png` / `.pdf`)**: Painel 3 em 1 com todas as métricas lado a lado com barras de erro (desvio padrão $\pm \sigma$).
-
----
-
-## 4. Como Executar
-
-### Pré-requisitos
-Certifique-se de que o Python possui `matplotlib` e `numpy`:
-```bash
-pip install matplotlib numpy
-```
-
----
-
-### Modo 1: Varredura Automática da pasta `/home/andersoney/workspace/Logs`
-Se você colocar as pastas dentro de `/home/andersoney/workspace/Logs` (com subpastas como `PCCEEV2_holo`, `PCCEEV2_diff`, etc.), basta rodar:
-
-```bash
-python3 gerar_graficos_comparativos.py
-```
-*(O script detecta recursivamente todas as pastas com resultados e classifica automaticamente quem é holonômico baseado no nome da pasta).*
-
-Você também pode apontar outra pasta raiz com `-r`:
-```bash
-python3 gerar_graficos_comparativos.py -r /caminho/para/meus/logs
-```
-
----
-
-### Modo 2: Comparação Explícita de Pastas Específicas
-Você pode passar diretamente os caminhos das pastas que deseja comparar usando `-p` ou `--pastas`:
-
-```bash
-python3 gerar_graficos_comparativos.py -p saida_v2 saida_v2_holo
-```
-
-Ou comparando múltiplos algoritmos de uma só vez:
-```bash
-python3 gerar_graficos_comparativos.py -p /home/andersoney/workspace/Logs/Algo1 /home/andersoney/workspace/Logs/Algo1_holo /home/andersoney/workspace/Logs/Algo2 /home/andersoney/workspace/Logs/Algo2_holo
-```
-
----
-
-### Modo 3: Definir a pasta de saída dos gráficos
-Por padrão, os gráficos são salvos em `./graficos_comparativos/`. Você pode escolher onde salvar com `-o`:
-
-```bash
-python3 gerar_graficos_comparativos.py -r /home/andersoney/workspace/Logs -o ./meus_graficos_artigo
-```
-
----
-
-## 5. Organização dos Arquivos de Saída
-
-Na pasta de saída (`graficos_comparativos/`), a seguinte árvore será gerada:
+Cada algoritmo/configuração gera uma pasta própria com subpastas por quantidade de robôs (`nRobots<N>`):
 
 ```text
-graficos_comparativos/
-├── comparacao_algoritmos_interna/       # Comparações diretas (Holo vs Diferencial para cada algoritmo)
-│   └── <nome_algoritmo>/
-│       ├── <algo>_stalls.png / .pdf
-│       ├── <algo>_tempo_simulacao.png / .pdf
-│       ├── <algo>_iteracoes.png / .pdf
-│       └── <algo>_painel_combinado.png / .pdf
-├── comparativo_geral_holonomicos/       # Compara todos os algoritmos Holonômicos entre si
-│   ├── holo_stalls.png / .pdf
-│   ├── holo_tempo_simulacao.png / .pdf
-│   └── holo_painel_combinado.png / .pdf
-├── comparativo_geral_nao_holonomicos/   # Compara todos os algoritmos Não-Holonômicos entre si
-│   ├── nao_holo_stalls.png / .pdf
-│   └── nao_holo_painel_combinado.png / .pdf
-└── comparativo_global_todos/            # Painel com todas as curvas juntas
-    ├── todos_stalls.png / .pdf
-    └── todos_painel_combinado.png / .pdf
+<pasta_algoritmo>/
+├── nRobots20/
+│   ├── logs_0
+│   ├── logs_1
+│   └── ...
+├── nRobots40/
+│   └── ...
+└── ...
 ```
 
+- **Arquivos de dados válidos:** `logs_<exp>` (ou `log_<exp>`), sem extensão.
+- **Ignorar:** arquivos `.log` (saídas de terminal em `saidas/cout/`), arquivos `.world` e diretórios vazios.
+- **Extração de `N` (número de robôs):** a partir do nome da subpasta pai (`nRobots<N>`, `robots_<N>`, `n_<N>`).
+- **Classificação automática da série pelo nome da pasta:**
+  - **Cinemática:** **Holonômico** se o nome contiver `holo` ou `omni` (case-insensitive); caso contrário, **Não-Holonômico (Diferencial)**.
+  - **Algoritmo base:** remover prefixos (`saida_`, `saidas_`) e sufixos (`_holo`, `-holo`, `_omni`, `_diff`) para parear automaticamente a versão Holonômica e Não-Holonômica do mesmo algoritmo (ex.: `saida_pccee` ↔ `saida_pccee_holo`).
+
+---
+
+## 2. Formato dos Arquivos `logs_<exp>` (`FinalLog`)
+
+Cada arquivo contém exatamente **19 linhas** (índices `0` a `18`), geradas por `FinalLog::saveLog()`:
+
+| Índice | Linha | Atributo | Tipo | Unidade / Conversão | Significado |
+|---:|---:|---|---|---|---|
+| `0` | 1 | `numTotalIterations` | `uint` | iterações | `numTotalIterationsReachGoal + numTotalIterationsExitGoal` (soma de todos os robôs) |
+| `1` | 2 | `numMaxIterationsTotal` | `uint` | iterações | `numMaxIterationsReachGoal + numMaxIterationsExitGoal` |
+| `2` | 3 | `numMsgs` | `uint` | mensagens | Total de mensagens trocadas (`0` em algoritmos sem comunicação) |
+| `3` | 4 | `numTotalIterationsReachGoal` | `uint` | iterações | Soma das iterações de todos os robôs até atingir o alvo |
+| `4` | 5 | `numTotalIterationsExitGoal` | `uint` | iterações | Soma das iterações de todos os robôs para sair da região do alvo |
+| `5` | 6 | `numMaxIterationsReachGoal` | `uint` | iterações | Máximo de iterações entre os robôs para atingir o alvo |
+| `6` | 7 | `numMaxIterationsExitGoal` | `uint` | iterações | Máximo de iterações entre os robôs para sair da região do alvo |
+| `7` | 8 | `numTotalStalls` | `uint` | ocorrências | Total de travamentos / colisões registradas |
+| `8` | 9 | `minReachingTargetTime` | `uint64` | $\mu\text{s} \to \text{s}$ (`÷ 1e6`) | Menor tempo de simulação entre os robôs para atingir o alvo |
+| `9` | 10 | `maxReachingTargetTime` | `uint64` | $\mu\text{s} \to \text{s}$ (`÷ 1e6`) | Maior tempo de simulação entre os robôs para atingir o alvo |
+| `10` | 11 | `simTime` | `uint64` | $\mu\text{s} \to \text{s}$ (`÷ 1e6`) | Tempo total de simulação do Stage até o último robô finalizar |
+| `11` | 12 | `minDistance` | `double` | metros (m) | Menor distância entre robôs detectada pelos sensores laser |
+| `12` | 13 | `maxVelocity` | `double` | m/s | Maior velocidade linear atingida por qualquer robô |
+| `13` | 14 | `meanDistance` | `double` | metros (m) | Média das menores distâncias por iteração (fase de entrada) |
+| `14` | 15 | `stdDistance` | `double` | metros (m) | Desvio padrão das distâncias (`sqrt(varDistance)`) |
+| `15` | 16 | `nDistance` | `ulong` | amostras | Total de amostras usadas em `meanDistance` e `stdDistance` |
+| `16` | 17 | `meanVelocity` | `double` | m/s | Média das velocidades lineares (fase de entrada) |
+| `17` | 18 | `stdVelocity` | `double` | m/s | Desvio padrão das velocidades (`sqrt(varVelocity)`) |
+| `18` | 19 | `nVelocity` | `ulong` | amostras | Total de amostras usadas em `meanVelocity` e `stdVelocity` |
+
+> [!IMPORTANT]
+> Os tempos das linhas `8`, `9` e `10` são gravados em **microssegundos ($\mu\text{s}$)** (`SimTimeNow()` do Stage). Sempre divida por `1e6` para exibir em **segundos**.
+
+---
+
+## 3. Agregação Estatística
+
+Para cada `(série, N)` com $E$ experimentos válidos:
+
+1. **Métricas escalares** (`simTime`, `minReachingTargetTime`, `maxReachingTargetTime`, `numTotalStalls`, `numMaxIterationsTotal`, `numTotalIterations`, `ReachGoal`/`ExitGoal`, `numMsgs`, `minDistance`, `maxVelocity`):
+   - Calcular **média** ($\mu$) e **desvio padrão** ($\sigma$) entre os $E$ experimentos.
+2. **Métricas intra-experimento** (`meanDistance`/`stdDistance`/`nDistance` e `meanVelocity`/`stdVelocity`/`nVelocity`):
+   - Calcular a média e o desvio padrão entre os $E$ experimentos para as barras de erro; e, opcionalmente, a estatística combinada (*pooled*) ponderada por $n_i$:
+     $$\mu_{\text{total}} = \frac{\sum n_i \mu_i}{\sum n_i}, \qquad \sigma_{\text{total}} = \sqrt{\frac{\sum n_i \left(\sigma_i^2 + (\mu_i - \mu_{\text{total}})^2\right)}{\sum n_i}}$$
+3. **Validação:** descartar arquivos com menos de 19 linhas ou valores `NaN`/`Inf`, registrando um aviso no console.
+
+---
+
+## 4. Comparações e Gráficos a Gerar
+
+Organizar a saída em 4 grupos de comparação:
+1. **Interna por algoritmo** (`comparacao_interna/<algoritmo>/`): Holonômico vs Não-Holonômico do mesmo algoritmo.
+2. **Holonômicos** (`comparativo_holonomicos/`): todos os algoritmos Holonômicos juntos.
+3. **Não-Holonômicos** (`comparativo_nao_holonomicos/`): todos os algoritmos Não-Holonômicos juntos.
+4. **Global** (`comparativo_global/`): todas as séries juntas.
+
+Em cada grupo, gerar gráficos (eixo X = `Número de Robôs`, barras de erro $\pm \sigma$) em **PNG (300 DPI)** e **PDF**:
+- **Eficiência temporal:** `simTime` (s) e faixa/curvas de chegada ao alvo (`minReachingTargetTime` e `maxReachingTargetTime`, em s).
+- **Iterações:** `numMaxIterationsTotal` e decomposição `ReachGoal` vs `ExitGoal`.
+- **Segurança:** `numTotalStalls`, `minDistance` (m) e `meanDistance` (m).
+- **Cinemática:** `maxVelocity` (m/s) e `meanVelocity` (m/s).
+- **Comunicação:** `numMsgs` (gerar apenas se alguma série tiver `numMsgs > 0`).
+- **Painéis consolidados:**
+  - `painel_principal` (2×2: `simTime`, `numTotalStalls`, `numMaxIterationsTotal`, `maxReachingTargetTime`).
+  - `painel_cinematico` (2×2: `minDistance`, `meanDistance`, `maxVelocity`, `meanVelocity`).
+- **Tabela resumo:** `resumo_estatisticas.csv` na raiz da pasta de saída com `algoritmo, cinematica, num_robots, n_exp` e `media`/`std` de todas as métricas.
+
+---
+
+## 5. Requisitos Técnicos do Script
+
+- **Ambiente:** Python 3 com `matplotlib` e `numpy`, configurando `matplotlib.use('Agg')` antes de importar `pyplot` (execução headless em servidor).
+- **CLI esperada:**
+  - `--raiz` / `-r`: diretório raiz para descoberta automática de pastas de logs;
+  - `--pastas` / `-p`: lista explícita de pastas a comparar;
+  - `--saida` / `-o`: pasta de destino dos gráficos e do CSV resumo;
+  - `--sem-barras-erro`: flag opcional para ocultar barras de erro.
+- **Estilo visual:** cor, marcador e estilo de linha distintos por série, grade discreta, legendas fora ou sem sobrepor curvas, e tolerância a séries com conjuntos diferentes de `N` (ex.: uma pasta ter apenas `nRobots20` enquanto outra vai até `nRobots500`).
