@@ -82,3 +82,6 @@ graficos: $(VENV_DIR)/bin/activate
 
 graficos-local: $(VENV_DIR)/bin/activate
 	$(PYTHON) gerar_graficos_comparativos.py --raiz . --saida $(GRAFICOS_DIR)
+
+acompanhar-tempo:
+	$(MAKE) -C acompanhamento
