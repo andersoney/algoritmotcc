@@ -1,0 +1,16 @@
+/home/andersoney/algoritmotcc
+
+Criando cenário
+argumentos: 6
+1.8:1.2
+saida_pccee
+Holonomico: 0
+Algoritmo: PCCEE
+Startando definicoes basicas.
+Raio: 19.7484
+Number exp: 21
+Number Robot: 260
+automatic_260_21.world
+Startando stage
+Stage 4.3.0 [GUI disabled]
+ [Loading saida_pccee/worlds/automatic_260_21.world][Include map.inc][Include sick.inc][Include pioneer.inc]./testar.sh: line 45: 3442367 Killed                  stage $GUI "${var}/worlds/automatic_${num_robot}_${exp}.world"

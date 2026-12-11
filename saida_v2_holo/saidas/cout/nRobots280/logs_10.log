@@ -1,0 +1,16 @@
+/home/andersoney/algoritmotcc
+
+Criando cenário
+argumentos: 7
+1.8:1.2
+saida_v2_holo
+Holonomico: 1
+Algoritmo: PCCEEV2
+Startando definicoes basicas.
+Raio: 20.4939
+Number exp: 10
+Number Robot: 280
+automatic_280_10.world
+Startando stage
+Stage 4.3.0 [GUI disabled]
+ [Loading saida_v2_holo/worlds/automatic_280_10.world][Include map.inc][Include sick.inc][Include pioneer.inc]./testar.sh: line 45: 3022255 Killed                  stage $GUI "${var}/worlds/automatic_${num_robot}_${exp}.world"
